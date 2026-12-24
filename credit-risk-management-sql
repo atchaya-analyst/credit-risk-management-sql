@@ -1,0 +1,865 @@
+-- =====================================================================
+-- CREDIT RISK MANAGEMENT - COMPLETE FRESH SETUP
+-- Run this file top to bottom in a NEW MySQL Workbench connection.
+-- Creates everything from scratch: database, tables, data, view,
+-- procedures, trigger, and all analysis queries (original + new).
+-- =====================================================================
+
+DROP DATABASE IF EXISTS credit_risk_management;
+CREATE DATABASE credit_risk_management;
+
+USE credit_risk_management;
+
+
+-- =====================================================================
+-- STEP 1: TABLE CREATION
+-- =====================================================================
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    age INT,
+    gender VARCHAR(10),
+    employment_type VARCHAR(50),
+    annual_income DECIMAL(12,2),
+    credit_score INT
+);
+
+CREATE TABLE loans (
+    loan_id INT PRIMARY KEY,
+    customer_id INT,
+    loan_type VARCHAR(50),
+    loan_amount DECIMAL(12,2),
+    interest_rate DECIMAL(5,2),
+    loan_term_months INT,
+    loan_status VARCHAR(30),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE payments (
+    payment_id INT PRIMARY KEY,
+    loan_id INT,
+    payment_date DATE,
+    payment_amount DECIMAL(12,2),
+    payment_status VARCHAR(30),
+    days_late INT,
+    FOREIGN KEY (loan_id) REFERENCES loans(loan_id)
+);
+
+CREATE TABLE risk_assessment (
+    risk_id INT PRIMARY KEY,
+    customer_id INT,
+    risk_category VARCHAR(20),
+    risk_score INT,
+    assessment_date DATE,
+    remarks VARCHAR(255),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+
+-- =====================================================================
+-- STEP 2: SAMPLE DATA
+-- =====================================================================
+
+INSERT INTO customers
+(customer_id, customer_name, age, gender, employment_type, annual_income, credit_score)
+VALUES
+(101, 'Arun Kumar', 32, 'Male', 'Salaried', 650000, 750),
+(102, 'Priya Sharma', 28, 'Female', 'Salaried', 480000, 680),
+(103, 'Rahul Das', 41, 'Male', 'Self-employed', 900000, 810),
+(104, 'Divya Raj', 35, 'Female', 'Salaried', 550000, 720),
+(105, 'Vijay Kumar', 45, 'Male', 'Business', 1200000, 650),
+(106, 'Sneha Devi', 26, 'Female', 'Salaried', 350000, 580),
+(107, 'Karthik S', 38, 'Male', 'Self-employed', 750000, 700),
+(108, 'Anitha R', 30, 'Female', 'Salaried', 600000, 760),
+(109, 'Suresh B', 50, 'Male', 'Business', 1500000, 540),
+(110, 'Meena K', 29, 'Female', 'Salaried', 420000, 620);
+
+INSERT INTO loans
+(loan_id, customer_id, loan_type, loan_amount, interest_rate, loan_term_months, loan_status)
+VALUES
+(1001, 101, 'Personal', 300000, 10.50, 36, 'Active'),
+(1002, 102, 'Education', 500000, 8.50, 48, 'Active'),
+(1003, 103, 'Home', 2500000, 7.25, 120, 'Active'),
+(1004, 104, 'Vehicle', 700000, 9.50, 60, 'Active'),
+(1005, 105, 'Business', 1500000, 12.00, 84, 'Active'),
+(1006, 106, 'Personal', 200000, 14.00, 24, 'Default'),
+(1007, 107, 'Home', 1800000, 8.00, 120, 'Active'),
+(1008, 108, 'Vehicle', 600000, 9.25, 60, 'Closed'),
+(1009, 109, 'Business', 2000000, 13.50, 72, 'Default'),
+(1010, 110, 'Personal', 250000, 11.50, 36, 'Active');
+
+INSERT INTO payments
+(payment_id, loan_id, payment_date, payment_amount, payment_status, days_late)
+VALUES
+(1, 1001, '2026-01-10', 10000, 'Paid', 0),
+(2, 1002, '2026-01-12', 12000, 'Paid', 0),
+(3, 1003, '2026-01-15', 25000, 'Paid', 0),
+(4, 1004, '2026-01-18', 15000, 'Late', 5),
+(5, 1005, '2026-01-20', 22000, 'Paid', 0),
+(6, 1006, '2026-01-22', 8000, 'Missed', 30),
+(7, 1007, '2026-01-25', 20000, 'Paid', 0),
+(8, 1008, '2026-01-27', 14000, 'Paid', 0),
+(9, 1009, '2026-01-28', 25000, 'Missed', 45),
+(10, 1010, '2026-01-30', 9000, 'Late', 7);
+
+INSERT INTO risk_assessment
+(risk_id, customer_id, risk_category, risk_score, assessment_date, remarks)
+VALUES
+(1, 101, 'Low', 20, '2026-02-01', 'Good credit history'),
+(2, 102, 'Medium', 45, '2026-02-01', 'Average credit score'),
+(3, 103, 'Low', 15, '2026-02-01', 'Excellent credit profile'),
+(4, 104, 'Low', 25, '2026-02-01', 'Stable income'),
+(5, 105, 'Medium', 50, '2026-02-01', 'Moderate credit risk'),
+(6, 106, 'High', 85, '2026-02-01', 'Low credit score and missed payment'),
+(7, 107, 'Low', 30, '2026-02-01', 'Good repayment history'),
+(8, 108, 'Low', 20, '2026-02-01', 'Loan closed successfully'),
+(9, 109, 'High', 90, '2026-02-01', 'Default risk is high'),
+(10, 110, 'Medium', 55, '2026-02-01', 'Average repayment behaviour');
+
+-- Quick check
+SELECT * FROM customers;
+SELECT * FROM loans;
+SELECT * FROM payments;
+SELECT * FROM risk_assessment;
+
+
+-- =====================================================================
+-- STEP 3: BASIC SELECT / WHERE / ORDER BY
+-- =====================================================================
+
+SELECT customer_id, customer_name, credit_score FROM customers;
+
+SELECT * FROM customers WHERE credit_score > 700;
+
+SELECT customer_name, annual_income FROM customers WHERE annual_income > 600000;
+
+SELECT * FROM risk_assessment WHERE risk_category = 'High';
+
+SELECT customer_name, credit_score FROM customers ORDER BY credit_score DESC;
+
+SELECT customer_name, credit_score FROM customers ORDER BY credit_score ASC;
+
+-- Customers aged above 35
+SELECT customer_name, age, employment_type FROM customers WHERE age > 35;
+
+-- Female customers with credit score above 700
+SELECT customer_name, gender, credit_score
+FROM customers
+WHERE gender = 'Female' AND credit_score > 700;
+
+-- Customers sorted by income (highest first)
+SELECT customer_name, annual_income FROM customers ORDER BY annual_income DESC;
+
+-- Loans with interest rate above 10%
+SELECT loan_id, loan_type, interest_rate
+FROM loans
+WHERE interest_rate > 10
+ORDER BY interest_rate DESC;
+
+
+-- =====================================================================
+-- STEP 4: AGGREGATE FUNCTIONS
+-- =====================================================================
+
+SELECT COUNT(*) AS total_customers FROM customers;
+SELECT SUM(loan_amount) AS total_loan_amount FROM loans;
+SELECT AVG(credit_score) AS average_credit_score FROM customers;
+SELECT MAX(credit_score) AS highest_credit_score FROM customers;
+SELECT MIN(credit_score) AS lowest_credit_score FROM customers;
+
+SELECT SUM(loan_amount) AS default_loan_amount
+FROM loans
+WHERE loan_status = 'Default';
+
+SELECT COUNT(*) AS high_risk_customers
+FROM risk_assessment
+WHERE risk_category = 'High';
+
+-- Total annual income across all customers
+SELECT SUM(annual_income) AS total_income FROM customers;
+
+-- Average loan term (in months)
+SELECT ROUND(AVG(loan_term_months), 1) AS avg_loan_term FROM loans;
+
+-- Highest and lowest loan amount
+SELECT MAX(loan_amount) AS highest_loan, MIN(loan_amount) AS lowest_loan FROM loans;
+
+-- Total payment collected so far
+SELECT SUM(payment_amount) AS total_collected
+FROM payments
+WHERE payment_status = 'Paid';
+
+
+-- =====================================================================
+-- STEP 5: GROUP BY
+-- =====================================================================
+
+SELECT loan_type, COUNT(*) AS total_loans FROM loans GROUP BY loan_type;
+
+SELECT loan_type, SUM(loan_amount) AS total_loan_amount FROM loans GROUP BY loan_type;
+
+SELECT loan_status, COUNT(*) AS total_loans FROM loans GROUP BY loan_status;
+
+SELECT risk_category, COUNT(*) AS total_customers FROM risk_assessment GROUP BY risk_category;
+
+SELECT risk_category, AVG(risk_score) AS average_risk_score FROM risk_assessment GROUP BY risk_category;
+
+SELECT loan_type, COUNT(*) AS default_count
+FROM loans
+WHERE loan_status = 'Default'
+GROUP BY loan_type;
+
+-- Average income by employment type
+SELECT employment_type, ROUND(AVG(annual_income), 2) AS avg_income
+FROM customers
+GROUP BY employment_type;
+
+-- Number of customers by gender
+SELECT gender, COUNT(*) AS total FROM customers GROUP BY gender;
+
+-- Total payments received, grouped by payment status
+SELECT payment_status, SUM(payment_amount) AS total_amount, COUNT(*) AS total_payments
+FROM payments
+GROUP BY payment_status;
+
+-- Average days late, grouped by loan type
+SELECT l.loan_type, ROUND(AVG(p.days_late), 1) AS avg_days_late
+FROM loans l
+INNER JOIN payments p ON l.loan_id = p.loan_id
+GROUP BY l.loan_type
+ORDER BY avg_days_late DESC;
+
+
+-- =====================================================================
+-- STEP 6: JOINS
+-- =====================================================================
+
+SELECT c.customer_id, c.customer_name, l.loan_id, l.loan_type, l.loan_amount, l.loan_status
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id;
+
+SELECT c.customer_name, l.loan_type, l.loan_amount, p.payment_amount, p.payment_status, p.days_late
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+INNER JOIN payments p ON l.loan_id = p.loan_id;
+
+SELECT c.customer_name, c.credit_score, r.risk_category, r.risk_score, r.remarks
+FROM customers c
+INNER JOIN risk_assessment r ON c.customer_id = r.customer_id;
+
+SELECT
+    c.customer_id, c.customer_name, c.annual_income, c.credit_score,
+    l.loan_type, l.loan_amount, l.loan_status,
+    p.payment_status, p.days_late,
+    r.risk_category, r.risk_score
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+INNER JOIN payments p ON l.loan_id = p.loan_id
+INNER JOIN risk_assessment r ON c.customer_id = r.customer_id;
+
+SELECT c.customer_id, c.customer_name, c.credit_score, l.loan_amount, r.risk_category
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+INNER JOIN risk_assessment r ON c.customer_id = r.customer_id
+WHERE r.risk_category = 'High';
+
+SELECT c.customer_id, c.customer_name, l.loan_id, l.loan_type, l.loan_amount, l.loan_status
+FROM customers AS c
+LEFT JOIN loans AS l ON c.customer_id = l.customer_id;
+
+SELECT c.customer_id, c.customer_name, l.loan_id, l.loan_type, l.loan_amount, l.loan_status
+FROM customers AS c
+RIGHT JOIN loans AS l ON c.customer_id = l.customer_id;
+
+SELECT c.customer_id, c.customer_name
+FROM customers AS c
+LEFT JOIN loans AS l ON c.customer_id = l.customer_id
+WHERE l.loan_id IS NULL;
+
+-- Customers with Active loans only
+SELECT c.customer_name, l.loan_type, l.loan_amount
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+WHERE l.loan_status = 'Active';
+
+-- Customers whose payments were ever Late or Missed
+SELECT DISTINCT c.customer_name, p.payment_status
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+INNER JOIN payments p ON l.loan_id = p.loan_id
+WHERE p.payment_status IN ('Late', 'Missed');
+
+-- Self-employed / Business customers with their risk category
+SELECT c.customer_name, c.employment_type, r.risk_category
+FROM customers c
+INNER JOIN risk_assessment r ON c.customer_id = r.customer_id
+WHERE c.employment_type IN ('Self-employed', 'Business');
+
+-- Loans with NO payment recorded yet
+SELECT l.loan_id, l.loan_type, l.customer_id
+FROM loans l
+LEFT JOIN payments p ON l.loan_id = p.loan_id
+WHERE p.payment_id IS NULL;
+
+
+-- =====================================================================
+-- STEP 7: CASE STATEMENTS
+-- =====================================================================
+
+SELECT
+    customer_name, credit_score,
+    CASE
+        WHEN credit_score >= 750 THEN 20
+        WHEN credit_score >= 650 THEN 50
+        ELSE 80
+    END AS risk_score
+FROM customers;
+
+SELECT
+    customer_name, credit_score, annual_income,
+    CASE
+        WHEN credit_score >= 750 AND annual_income >= 600000 THEN 'Low Risk'
+        WHEN credit_score >= 650 AND annual_income >= 400000 THEN 'Medium Risk'
+        ELSE 'High Risk'
+    END AS risk_category
+FROM customers;
+
+SELECT
+    c.customer_name, l.loan_amount, l.loan_status, p.payment_status, p.days_late,
+    CASE
+        WHEN l.loan_status = 'Default' OR p.payment_status = 'Missed' THEN 'High Risk'
+        WHEN p.days_late > 0 THEN 'Medium Risk'
+        ELSE 'Low Risk'
+    END AS calculated_risk
+FROM customers AS c
+INNER JOIN loans AS l ON c.customer_id = l.customer_id
+INNER JOIN payments AS p ON l.loan_id = p.loan_id;
+
+-- Income bracket classification
+SELECT
+    customer_name, annual_income,
+    CASE
+        WHEN annual_income >= 1000000 THEN 'High Income'
+        WHEN annual_income >= 500000 THEN 'Mid Income'
+        ELSE 'Low Income'
+    END AS income_bracket
+FROM customers;
+
+-- Age group classification
+SELECT
+    customer_name, age,
+    CASE
+        WHEN age < 30 THEN 'Young'
+        WHEN age BETWEEN 30 AND 45 THEN 'Mid-career'
+        ELSE 'Senior'
+    END AS age_group
+FROM customers;
+
+-- Payment punctuality flag
+SELECT
+    loan_id, payment_status, days_late,
+    CASE
+        WHEN days_late = 0 THEN 'On Time'
+        WHEN days_late BETWEEN 1 AND 15 THEN 'Slightly Late'
+        ELSE 'Severely Late'
+    END AS punctuality_flag
+FROM payments;
+
+
+-- =====================================================================
+-- STEP 8: SUBQUERIES
+-- =====================================================================
+
+SELECT customer_name, credit_score
+FROM customers
+WHERE credit_score < (SELECT AVG(credit_score) FROM customers);
+
+SELECT c.customer_name, l.loan_amount
+FROM customers AS c
+INNER JOIN loans AS l ON c.customer_id = l.customer_id
+WHERE l.loan_amount = (SELECT MAX(loan_amount) FROM loans);
+
+SELECT loan_id, customer_id, loan_amount
+FROM loans
+WHERE loan_amount > (SELECT AVG(loan_amount) FROM loans);
+
+SELECT customer_name, customer_id
+FROM customers
+WHERE customer_id IN (
+    SELECT customer_id FROM risk_assessment WHERE risk_category = 'High'
+);
+
+-- Customers with income above the company-wide average income
+SELECT customer_name, annual_income
+FROM customers
+WHERE annual_income > (SELECT AVG(annual_income) FROM customers);
+
+-- Loan with the lowest interest rate
+SELECT loan_id, loan_type, interest_rate
+FROM loans
+WHERE interest_rate = (SELECT MIN(interest_rate) FROM loans);
+
+-- Customers who have never missed or been late on a payment
+SELECT customer_name
+FROM customers
+WHERE customer_id NOT IN (
+    SELECT l.customer_id
+    FROM loans l
+    INNER JOIN payments p ON l.loan_id = p.loan_id
+    WHERE p.payment_status IN ('Late', 'Missed')
+);
+
+
+-- =====================================================================
+-- STEP 9: CTEs (WITH clause)
+-- =====================================================================
+
+WITH avg_credit AS (
+    SELECT AVG(credit_score) AS avg_score FROM customers
+)
+SELECT c.customer_name, c.credit_score
+FROM customers AS c
+CROSS JOIN avg_credit AS a
+WHERE c.credit_score < a.avg_score;
+
+WITH high_risk AS (
+    SELECT customer_id FROM risk_assessment WHERE risk_category = 'High'
+)
+SELECT COUNT(*) AS high_risk_customers FROM high_risk;
+
+-- Customers earning above the average income, using a CTE
+WITH avg_income AS (
+    SELECT AVG(annual_income) AS avg_val FROM customers
+)
+SELECT c.customer_name, c.annual_income
+FROM customers c
+CROSS JOIN avg_income a
+WHERE c.annual_income > a.avg_val;
+
+-- Loans above average loan amount, using a CTE, ranked
+WITH avg_loan AS (
+    SELECT AVG(loan_amount) AS avg_val FROM loans
+),
+big_loans AS (
+    SELECT l.*, a.avg_val
+    FROM loans l
+    CROSS JOIN avg_loan a
+    WHERE l.loan_amount > a.avg_val
+)
+SELECT loan_id, customer_id, loan_type, loan_amount
+FROM big_loans
+ORDER BY loan_amount DESC;
+
+
+-- =====================================================================
+-- STEP 10: VIEW
+-- =====================================================================
+
+CREATE VIEW credit_risk_report AS
+SELECT
+    c.customer_id, c.customer_name, c.annual_income, c.credit_score,
+    l.loan_type, l.loan_amount, l.loan_status,
+    p.payment_status, p.days_late,
+    r.risk_category, r.risk_score
+FROM customers AS c
+INNER JOIN loans AS l ON c.customer_id = l.customer_id
+INNER JOIN payments AS p ON l.loan_id = p.loan_id
+INNER JOIN risk_assessment AS r ON c.customer_id = r.customer_id;
+
+SELECT * FROM credit_risk_report;
+
+SELECT * FROM credit_risk_report WHERE risk_category = 'High';
+
+SELECT customer_name, loan_type, loan_amount, loan_status, risk_category
+FROM credit_risk_report
+WHERE loan_status = 'Default';
+
+SELECT customer_name, loan_type, payment_status, days_late, risk_category
+FROM credit_risk_report
+WHERE days_late > 0;
+
+SELECT risk_category, COUNT(*) AS total_customers
+FROM credit_risk_report
+GROUP BY risk_category;
+
+SELECT risk_category, SUM(loan_amount) AS total_loan_amount
+FROM credit_risk_report
+GROUP BY risk_category;
+
+SELECT SUM(loan_amount) AS high_risk_loan_amount
+FROM credit_risk_report
+WHERE risk_category = 'High';
+
+SELECT
+    COUNT(CASE WHEN loan_status = 'Default' THEN 1 END) * 100.0 / COUNT(*) AS default_rate_percentage
+FROM credit_risk_report;
+
+SELECT payment_status, COUNT(*) AS total_payments
+FROM credit_risk_report
+GROUP BY payment_status;
+
+SELECT customer_name, loan_type, loan_amount, days_late, risk_category
+FROM credit_risk_report
+WHERE days_late > 0
+ORDER BY days_late DESC;
+
+SELECT customer_name, credit_score, loan_amount, risk_category, risk_score
+FROM credit_risk_report
+ORDER BY risk_score DESC
+LIMIT 3;
+
+SELECT customer_name, credit_score, loan_amount, loan_status, payment_status, days_late, risk_category
+FROM credit_risk_report
+WHERE risk_category = 'High' AND loan_status = 'Default';
+
+-- Medium risk customers only
+SELECT customer_name, loan_type, risk_category, risk_score
+FROM credit_risk_report
+WHERE risk_category = 'Medium';
+
+-- Loan-status wise average risk score
+SELECT loan_status, ROUND(AVG(risk_score), 2) AS avg_risk_score
+FROM credit_risk_report
+GROUP BY loan_status;
+
+-- Customers with High risk but loan still Active (needs monitoring)
+SELECT customer_name, loan_type, loan_amount, loan_status, risk_category
+FROM credit_risk_report
+WHERE risk_category = 'High' AND loan_status = 'Active';
+
+
+-- =====================================================================
+-- STEP 11: STORED PROCEDURES
+-- =====================================================================
+
+DELIMITER //
+CREATE PROCEDURE get_high_risk_customers()
+BEGIN
+    SELECT customer_id, customer_name, credit_score, risk_category, risk_score
+    FROM credit_risk_report
+    WHERE risk_category = 'High';
+END //
+DELIMITER ;
+
+CALL get_high_risk_customers();
+
+DELIMITER //
+CREATE PROCEDURE get_default_loans()
+BEGIN
+    SELECT customer_name, loan_type, loan_amount, loan_status, payment_status, days_late, risk_category
+    FROM credit_risk_report
+    WHERE loan_status = 'Default';
+END //
+DELIMITER ;
+
+CALL get_default_loans();
+
+DELIMITER //
+CREATE PROCEDURE get_customer_credit_profile(IN p_customer_id INT)
+BEGIN
+    SELECT
+        c.customer_id, c.customer_name, c.age, c.employment_type, c.annual_income, c.credit_score,
+        l.loan_id, l.loan_type, l.loan_amount, l.loan_status,
+        p.payment_status, p.days_late,
+        r.risk_category, r.risk_score
+    FROM customers AS c
+    LEFT JOIN loans AS l ON c.customer_id = l.customer_id
+    LEFT JOIN payments AS p ON l.loan_id = p.loan_id
+    LEFT JOIN risk_assessment AS r ON c.customer_id = r.customer_id
+    WHERE c.customer_id = p_customer_id;
+END //
+DELIMITER ;
+
+CALL get_customer_credit_profile(101);
+CALL get_customer_credit_profile(106);
+
+DELIMITER //
+CREATE PROCEDURE get_customers_by_risk(IN p_risk_category VARCHAR(20))
+BEGIN
+    SELECT customer_name, loan_type, loan_amount, risk_category, risk_score
+    FROM credit_risk_report
+    WHERE risk_category = p_risk_category;
+END //
+DELIMITER ;
+
+CALL get_customers_by_risk('Medium');
+CALL get_customers_by_risk('High');
+
+DELIMITER //
+CREATE PROCEDURE get_loans_above_amount(IN p_amount DECIMAL(12,2))
+BEGIN
+    SELECT loan_id, customer_id, loan_type, loan_amount, loan_status
+    FROM loans
+    WHERE loan_amount > p_amount
+    ORDER BY loan_amount DESC;
+END //
+DELIMITER ;
+
+CALL get_loans_above_amount(600000);
+
+
+-- =====================================================================
+-- STEP 12: TRIGGER
+-- =====================================================================
+
+CREATE TABLE payment_risk_audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    payment_id INT,
+    loan_id INT,
+    payment_status VARCHAR(30),
+    days_late INT,
+    audit_message VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+DESC payment_risk_audit;
+
+DELIMITER //
+CREATE TRIGGER payment_risk_trigger
+AFTER INSERT ON payments
+FOR EACH ROW
+BEGIN
+    IF NEW.payment_status IN ('Late', 'Missed') THEN
+        INSERT INTO payment_risk_audit (payment_id, loan_id, payment_status, days_late, audit_message)
+        VALUES (NEW.payment_id, NEW.loan_id, NEW.payment_status, NEW.days_late, 'Payment requires risk review');
+    END IF;
+END //
+DELIMITER ;
+
+-- Test the trigger
+INSERT INTO payments
+(payment_id, loan_id, payment_date, payment_amount, payment_status, days_late)
+VALUES
+(11, 1001, '2026-02-05', 10000, 'Late', 10);
+
+SELECT * FROM payment_risk_audit;
+
+-- Insert a few more payments to trigger the audit log further
+INSERT INTO payments
+(payment_id, loan_id, payment_date, payment_amount, payment_status, days_late)
+VALUES
+(12, 1005, '2026-02-08', 22000, 'Missed', 20),
+(13, 1010, '2026-02-10', 9000, 'Paid', 0);
+
+-- Check audit table again
+SELECT * FROM payment_risk_audit
+ORDER BY created_at DESC;
+
+
+-- =====================================================================
+-- STEP 13: WINDOW FUNCTIONS
+-- =====================================================================
+
+SELECT customer_id, customer_name, credit_score,
+    RANK() OVER (ORDER BY credit_score DESC) AS credit_rank
+FROM customers;
+
+SELECT loan_id, customer_id, loan_type, loan_amount,
+    RANK() OVER (ORDER BY loan_amount DESC) AS loan_rank
+FROM loans;
+
+SELECT customer_id, customer_name, credit_score,
+    ROW_NUMBER() OVER (ORDER BY credit_score DESC) AS row_num
+FROM customers;
+
+SELECT c.customer_name, r.risk_category, r.risk_score,
+    RANK() OVER (PARTITION BY r.risk_category ORDER BY r.risk_score DESC) AS risk_rank
+FROM risk_assessment AS r
+INNER JOIN customers AS c ON r.customer_id = c.customer_id;
+
+WITH ranked_customers AS (
+    SELECT
+        c.customer_name, c.credit_score, r.risk_category, r.risk_score,
+        RANK() OVER (ORDER BY r.risk_score DESC) AS risk_rank
+    FROM customers AS c
+    INNER JOIN risk_assessment AS r ON c.customer_id = r.customer_id
+)
+SELECT * FROM ranked_customers
+WHERE risk_rank <= 3;
+
+-- Cumulative loan amount running total, ordered by loan_id
+SELECT
+    loan_id, customer_id, loan_amount,
+    SUM(loan_amount) OVER (ORDER BY loan_id) AS running_total
+FROM loans;
+
+-- Difference from the average loan amount
+SELECT
+    loan_id, loan_amount,
+    ROUND(loan_amount - AVG(loan_amount) OVER (), 2) AS diff_from_avg
+FROM loans;
+
+-- Dense rank of customers by credit score within each employment type
+SELECT
+    customer_name, employment_type, credit_score,
+    DENSE_RANK() OVER (PARTITION BY employment_type ORDER BY credit_score DESC) AS rank_in_group
+FROM customers;
+
+
+-- =====================================================================
+-- STEP 14: INDEXING & PERFORMANCE
+-- =====================================================================
+
+CREATE INDEX idx_credit_score ON customers(credit_score);
+CREATE INDEX idx_loan_status ON loans(loan_status);
+CREATE INDEX idx_payment_status ON payments(payment_status);
+
+SHOW INDEX FROM customers;
+SHOW INDEX FROM loans;
+SHOW INDEX FROM payments;
+
+EXPLAIN
+SELECT * FROM customers WHERE credit_score > 700;
+
+
+-- =====================================================================
+-- STEP 15: DATA QUALITY CHECKS
+-- =====================================================================
+
+SELECT * FROM customers
+WHERE customer_name IS NULL
+   OR age IS NULL
+   OR annual_income IS NULL
+   OR credit_score IS NULL;
+
+SELECT * FROM customers WHERE credit_score < 300 OR credit_score > 850;
+
+SELECT * FROM customers WHERE annual_income < 0;
+SELECT * FROM loans WHERE loan_amount <= 0;
+SELECT * FROM payments WHERE days_late < 0;
+
+SELECT customer_id, COUNT(*) AS duplicate_count
+FROM customers
+GROUP BY customer_id
+HAVING COUNT(*) > 1;
+
+SELECT customer_name, COUNT(*) AS name_count
+FROM customers
+GROUP BY customer_name
+HAVING COUNT(*) > 1;
+
+SELECT * FROM payments WHERE payment_status NOT IN ('Paid', 'Late', 'Missed');
+
+SELECT * FROM loans WHERE loan_status NOT IN ('Active', 'Closed', 'Default');
+
+-- Loans with an interest rate that looks unrealistic (outside 5%-20%)
+SELECT * FROM loans WHERE interest_rate < 5 OR interest_rate > 20;
+
+-- Payments with an amount of zero or less
+SELECT * FROM payments WHERE payment_amount <= 0;
+
+-- Customers with an unrealistic age
+SELECT * FROM customers WHERE age < 18 OR age > 100;
+
+-- Loans pointing to a customer_id that doesn't exist (orphan check)
+SELECT l.*
+FROM loans l
+LEFT JOIN customers c ON l.customer_id = c.customer_id
+WHERE c.customer_id IS NULL;
+
+
+-- =====================================================================
+-- STEP 16: BUSINESS METRICS / KPIs
+-- =====================================================================
+
+SELECT COUNT(*) AS total_customers FROM customers;
+
+SELECT SUM(loan_amount) AS total_loan_amount FROM loans;
+
+SELECT ROUND(AVG(credit_score), 2) AS average_credit_score FROM customers;
+
+SELECT MAX(credit_score) AS highest_credit_score FROM customers;
+
+SELECT customer_id, customer_name, credit_score
+FROM customers
+WHERE credit_score >= 750
+ORDER BY credit_score DESC;
+
+SELECT COUNT(*) AS total_loans FROM loans;
+
+SELECT ROUND(AVG(loan_amount), 2) AS average_loan_amount FROM loans;
+
+SELECT loan_id, customer_id, loan_type, loan_amount, loan_status
+FROM loans
+WHERE loan_status = 'Default';
+
+SELECT
+    ROUND(COUNT(CASE WHEN loan_status = 'Default' THEN 1 END) * 100.0 / COUNT(*), 2) AS default_rate_percentage
+FROM loans;
+
+SELECT
+    loan_type,
+    COUNT(*) AS total_loans,
+    SUM(loan_amount) AS total_loan_amount,
+    ROUND(AVG(loan_amount), 2) AS average_loan_amount
+FROM loans
+GROUP BY loan_type
+ORDER BY total_loan_amount DESC;
+
+SELECT
+    loan_type,
+    COUNT(*) AS default_loans,
+    SUM(loan_amount) AS default_loan_amount,
+    ROUND(AVG(loan_amount), 2) AS average_default_loan
+FROM loans
+WHERE loan_status = 'Default'
+GROUP BY loan_type
+ORDER BY default_loans DESC;
+
+SELECT
+    loan_type,
+    COUNT(*) AS total_loans,
+    SUM(CASE WHEN loan_status = 'Default' THEN 1 ELSE 0 END) AS default_loans,
+    ROUND(SUM(CASE WHEN loan_status = 'Default' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS default_rate_percentage
+FROM loans
+GROUP BY loan_type
+ORDER BY default_rate_percentage DESC;
+
+SELECT
+    employment_type,
+    COUNT(*) AS total_customers,
+    AVG(credit_score) AS avg_credit_score
+FROM customers
+GROUP BY employment_type
+ORDER BY avg_credit_score DESC;
+
+SELECT
+    COUNT(*) AS total_records,
+    SUM(loan_amount) AS total_loan_amount,
+    SUM(CASE WHEN loan_status = 'Default' THEN loan_amount ELSE 0 END) AS total_default_amount,
+    SUM(CASE WHEN payment_status = 'Missed' THEN 1 ELSE 0 END) AS missed_payments
+FROM credit_risk_report;
+
+-- Overall repayment rate (% of payments that were 'Paid')
+SELECT
+    ROUND(COUNT(CASE WHEN payment_status = 'Paid' THEN 1 END) * 100.0 / COUNT(*), 2) AS repayment_rate_pct
+FROM payments;
+
+-- Total interest income expected (simple estimate)
+SELECT
+    ROUND(SUM(loan_amount * interest_rate / 100), 2) AS estimated_annual_interest_income
+FROM loans;
+
+-- Risk-category wise customer count and % share
+SELECT
+    risk_category,
+    COUNT(*) AS total_customers,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM risk_assessment), 2) AS pct_share
+FROM risk_assessment
+GROUP BY risk_category;
+
+-- Top 3 customers by annual income, with their loan & risk info
+SELECT customer_name, annual_income, loan_type, loan_amount, risk_category
+FROM credit_risk_report
+ORDER BY annual_income DESC
+LIMIT 3;
+
+-- Gender-wise average credit score and default count
+SELECT
+    c.gender,
+    ROUND(AVG(c.credit_score), 2) AS avg_credit_score,
+    SUM(CASE WHEN l.loan_status = 'Default' THEN 1 ELSE 0 END) AS default_count
+FROM customers c
+INNER JOIN loans l ON c.customer_id = l.customer_id
+GROUP BY c.gender;
